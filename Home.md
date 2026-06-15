@@ -1,6 +1,6 @@
 # 3xui-api-client Documentation
 
-Welcome to the documentation for **3xui-api-client v3.0.0** — a Node.js client library for managing 3x-ui VPN panels. Supports both **API token authentication** (3x-ui v3.0.2+) and legacy cookie-based login, with 103 API routes, built-in credential generation, session management, and enterprise security.
+Welcome to the documentation for **3xui-api-client v3.1.0** — a Node.js client library for managing 3x-ui VPN panels. Supports both **API token authentication** (3x-ui v3.0.2+) and legacy cookie-based login, with 124 API routes, built-in credential generation, session management, and enterprise security.
 
 ## Quick Start
 
@@ -36,7 +36,10 @@ const inbounds = await client.getInbounds();
 
 ---
 
-## What's New in v3.0.0
+## What's New in v3.1.0
+
+### 🔄 Dual Panel Support
+Fully supports both modern (React-based) and legacy (Vue-based) 3x-ui panels. The client automatically detects the panel version on first login (with seamless fallback) and caches it in the session. You can also enforce a version using `{ panelVersion: 'modern' | 'legacy' }` in options.
 
 ### 🔑 API Token Authentication
 Pass `token` or `apiToken` in options to authenticate with Bearer token headers instead of cookie login. Required for 3x-ui v3.0.2+ where the panel enforces token-based access for API operations.
@@ -160,11 +163,16 @@ await client.getInbound(id)
 await client.addInbound(config)
 await client.updateInbound(id, config)
 await client.deleteInbound(id)
-await client.importInbounds(inbounds)
-await client.getLastOnline()
+await client.importInbounds(inbounds) // accepts a single config or an array; returns an array of results
 ```
 
-### Clients — Legacy API (all 3x-ui versions)
+### Clients — Legacy API (older Vue-based panels only)
+> ⚠️ **v3.x panels (React-based) have removed these `/panel/api/inbounds/*`
+> client routes** - use the [Modern Client API](#clients--modern-api) instead
+> (`addModernClient`, `updateModernClient`, `deleteModernClient`,
+> `getClientTraffic`, `getModernClientIps`, `clearModernClientIps`,
+> `getModernLastOnline`, `getOnlines`, etc). These legacy methods only work on
+> older, pre-v3.x panels.
 ```javascript
 await client.addClient(config)
 await client.updateClient(clientId, config)
@@ -175,24 +183,26 @@ await client.getClientTrafficsByEmail(email)
 await client.getClientTrafficsById(id)
 await client.getClientIps(email)
 await client.clearClientIps(email)
+await client.getLastOnline()
+await client.getOnlineClients()
 
 // Auto-credential helpers
 await client.addClientWithCredentials(inboundId, protocol, options)
 await client.updateClientWithCredentials(clientId, inboundId, options)
 ```
 
-### Traffic (all 3x-ui versions)
+### Traffic
 ```javascript
+await client.resetAllTraffics() // all 3x-ui versions - resets traffic for ALL clients
+
+// Legacy API - older Vue-based panels only (removed in v3.x, use Modern API equivalents)
 await client.resetClientTraffic(inboundId, email)
-await client.resetAllTraffics()
 await client.resetAllClientTraffics(inboundId)
 await client.deleteDepletedClients(inboundId)
 ```
 
 ### System
 ```javascript
-await client.getOnlineClients()
-await client.createBackup()
 await client.backupToTgBot()
 await client.getServerStatus()
 await client.getCPUHistory(bucket?)
@@ -267,7 +277,7 @@ client.setDevelopmentMode(enabled)
 
 | | |
 |---|---|
-| **Version** | 3.0.0 |
+| **Version** | 3.1.0 |
 | **License** | MIT |
 | **Node.js** | ≥ 16.0.0 |
 | **3x-ui compatibility** | All versions (token auth requires v3.0.2+) |
